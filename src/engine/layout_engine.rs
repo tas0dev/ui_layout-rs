@@ -47,6 +47,11 @@ impl LayoutEngine {
         #[cfg(feature = "layout-bench")]
         self.layout_metrics.count_layout_call();
 
+        // Intrinsic layout can overwrite descendant positions. A final
+        // layout cache hit restores only this node's box, not its children.
+        if intrinsic_pass {
+            node.layout_box_cache[0] = None;
+        }
         let out = self.layout_by_display(node, ctx, line_ctx, intrinsic_pass);
 
         // The subtree's version fold was already refreshed before layout ran,
